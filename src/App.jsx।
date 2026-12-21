@@ -1,0 +1,172 @@
+import React, { useState } from "react";
+
+const avatars = ["🦊", "🐼", "🐱", "🐸", "🐻", "🐰", "🦁", "🐵"];
+
+const categories = [
+  "বন্ধুত্ব",
+  "সাধারণ আড্ডা",
+  "মনের কথা",
+  "গভীর আলোচনা",
+  "গেমিং",
+  "পড়াশোনা",
+  "গান ও মুভি",
+  "পরামর্শ"
+];
+
+export default function App() {
+  const [page, setPage] = useState("join");
+  const [gender, setGender] = useState("");
+  const [avatar, setAvatar] = useState("🦊");
+  const [category, setCategory] = useState("সাধারণ আড্ডা");
+  const [message, setMessage] = useState("");
+  const [messages, setMessages] = useState([]);
+  const [searching, setSearching] = useState(false);
+
+  function joinChat() {
+    if (!gender) {
+      alert("তোমার Gender নির্বাচন করো");
+      return;
+    }
+    setPage("chat");
+  }
+
+  function sendMessage() {
+    if (!message.trim()) return;
+    setMessages([
+      ...messages,
+      { text: message.trim(), own: true }
+    ]);
+    setMessage("");
+  }
+
+  function nextChat() {
+    setMessages([]);
+    setSearching(true);
+  }
+
+  function exitChat() {
+    setMessages([]);
+    setSearching(false);
+    setPage("join");
+  }
+
+  return (
+    <div className="app">
+      <header className="topbar">
+        <div className="brand">aponalay</div>
+        <div className="online">● Online chat</div>
+      </header>
+
+      {page === "join" ? (
+        <main className="join-card">
+          <h1>নতুন আড্ডা শুরু করো!</h1>
+          <p>তোমার পছন্দ নির্বাচন করে এগিয়ে যাও।</p>
+
+          <h3>Gender নির্বাচন করো</h3>
+          <div className="gender-options">
+            <button
+              className={gender === "Male" ? "selected" : ""}
+              onClick={() => setGender("Male")}
+            >
+              👨 ছেলে
+            </button>
+            <button
+              className={gender === "Female" ? "selected" : ""}
+              onClick={() => setGender("Female")}
+            >
+              👩 মেয়ে
+            </button>
+          </div>
+
+          <h3>Avatar নির্বাচন করো</h3>
+          <div className="avatars">
+            {avatars.map((item) => (
+              <button
+                key={item}
+                className={avatar === item ? "selected" : ""}
+                onClick={() => setAvatar(item)}
+              >
+                {item}
+              </button>
+            ))}
+          </div>
+
+          <h3>কী নিয়ে কথা বলতে চাও?</h3>
+          <select
+            value={category}
+            onChange={(e) => setCategory(e.target.value)}
+          >
+            {categories.map((item) => (
+              <option key={item}>{item}</option>
+            ))}
+          </select>
+
+          <button className="primary" onClick={joinChat}>
+            আড্ডা শুরু করো →
+          </button>
+
+          <p className="notice">
+            নিজের ফোন নম্বর, ঠিকানা বা ব্যক্তিগত তথ্য শেয়ার করবে না।
+            অস্বস্তিকর আচরণ দেখলে চ্যাট বন্ধ করো।
+          </p>
+        </main>
+      ) : (
+        <main className="chat-card">
+          <div className="chat-heading">
+            <div>
+              <h2>Random Chat</h2>
+              <small>{category}</small>
+            </div>
+            <div className="my-avatar">{avatar}</div>
+          </div>
+
+          <div className="chat-window">
+            {searching ? (
+              <div className="empty">
+                <h2>🔎</h2>
+                <p>নতুন চ্যাটের জন্য অপেক্ষা করো...</p>
+                <small>এটি এখনো ডেমো মোড।</small>
+              </div>
+            ) : messages.length === 0 ? (
+              <div className="empty">
+                <h2>👋</h2>
+                <p>তোমার মেসেজ এখানে দেখা যাবে।</p>
+              </div>
+            ) : (
+              messages.map((item, index) => (
+                <div
+                  key={index}
+                  className={`bubble ${item.own ? "own" : ""}`}
+                >
+                  {item.text}
+                </div>
+              ))
+            )}
+          </div>
+
+          <div className="message-box">
+            <input
+              value={message}
+              onChange={(e) => setMessage(e.target.value)}
+              placeholder="মেসেজ লেখো..."
+              onKeyDown={(e) => {
+                if (e.key === "Enter") sendMessage();
+              }}
+            />
+            <button onClick={sendMessage}>➤</button>
+          </div>
+
+          <div className="chat-actions">
+            <button onClick={nextChat}>Next</button>
+            <button onClick={() => alert("রিপোর্ট ব্যবস্থা পরবর্তী ধাপে যুক্ত হবে।")}>
+              Report
+            </button>
+            <button onClick={exitChat}>Exit</button>
+          </div>
+        </main>
+      )}
+
+      <footer>aponalay · কথা হোক নিরাপদে ❤️</footer>
+    </div>
+  );
+}
